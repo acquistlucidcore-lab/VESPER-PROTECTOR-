@@ -1,0 +1,50 @@
+
+name: VESPER PROTECTOR - Windows EXE Build
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build VESPER PROTECTOR
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Upgrade Pip
+        run: python -m pip install --upgrade pip
+
+      - name: Install Dependencies
+        run: pip install -r requirements.txt
+
+      - name: Build Windows EXE
+        run: |
+          pyinstaller --clean --onefile --console --name VESPER_PROTECTOR main.py
+
+      - name: Verify EXE
+        run: |
+          if (!(Test-Path "dist/VESPER_PROTECTOR.exe")) {
+            throw "EXE build failed!"
+          }
+
+      - name: Upload EXE Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VESPER-PROTECTOR-WINDOWS
+          path: dist/VESPER_PROTECTOR.exe
+          if-no-files-found: error
+          retention-days: 14
